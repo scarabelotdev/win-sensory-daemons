@@ -1,3 +1,13 @@
+<p align="right">
+  <img src="./assets/flags/us.svg" width="16" align="absmiddle" alt="EN" /> <strong>EN</strong>
+  &nbsp;·&nbsp;
+  <a href="./README.pt-BR.md"><img src="./assets/flags/br.svg" width="16" align="absmiddle" alt="PT-BR" /> PT-BR</a>
+  &nbsp;·&nbsp;
+  <a href="./README.ja.md"><img src="./assets/flags/jp.svg" width="16" align="absmiddle" alt="日本語" /> 日本語</a>
+  &nbsp;·&nbsp;
+  <a href="./README.zh-CN.md"><img src="./assets/flags/cn.svg" width="16" align="absmiddle" alt="中文" /> 中文</a>
+</p>
+
 # win-sensory-daemons
 
 > **Local-first Windows personal telemetry suite in C# / .NET (<20 MB RAM per daemon, zero Electron, zero cloud) — a lightweight open-source alternative to Windows Recall, Rewind AI, and ActivityWatch.**
