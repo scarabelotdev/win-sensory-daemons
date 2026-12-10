@@ -1,4 +1,4 @@
-﻿<p align="right">
+<p align="right">
   <img src="./assets/flags/us.svg" width="16" align="absmiddle" alt="EN" /> <strong>EN</strong>
   &nbsp;·&nbsp;
   <a href="./README.pt-BR.md"><img src="./assets/flags/br.svg" width="16" align="absmiddle" alt="PT-BR" /> PT-BR</a>
@@ -10,23 +10,25 @@
 
 # win-sensory-daemons
 
-> **Local-first Windows personal telemetry suite in C# / .NET (<20 MB RAM per daemon, zero Electron, zero cloud) — a lightweight open-source alternative to Windows Recall, Rewind AI, and ActivityWatch.**
+**Local-first Windows personal telemetry suite in pure C# / .NET 10 (<20 MB RAM per daemon, zero Electron, zero cloud) — a lightweight open-source alternative to Windows Recall, Rewind AI, and ActivityWatch.**
+
+Modern personal-context tools either demand gigabytes of RAM, upload screenshots to the cloud, or lock your own activity behind proprietary databases. **win-sensory-daemons** is a clean 4-project C#/.NET monorepo (`Seer`, `Typer`, `Clipper`, `Ears`) that runs silently in your Windows tray and writes crisp 6-hour JSON + Markdown digests (plus ultra-compact Opus audio chunks) straight to `%LOCALAPPDATA%\WinSensoryDaemons\`.
 
 ![win-sensory-daemons preview](assets/preview.png)
 
-
-Four focused, native Win32 system-tray daemons that quietly structure your workday into clean 6-hour JSON & Markdown logs (plus compact Ogg/Opus audio chunks) under `%LOCALAPPDATA%\WinSensoryDaemons\`, ready for personal review or consumption by local AI agents via [`context-diet-mcp`](https://github.com/scarabelotdev/context-diet-mcp).
-
 ---
 
-## The Four Daemons
+## Why Native C#/.NET Daemons?
 
-| Daemon | Source | What It Tracks | Output Format | Typical Footprint |
-| :--- | :--- | :--- | :--- | :--- |
-| **Seer** | [`src/Seer`](src/Seer) | Active vs. open windows, deep-focus blocks, AFK time & interruptions | 6h JSON + Markdown summaries | ~14 MB RAM |
-| **Typer** | [`src/Typer`](src/Typer) | Typing sessions, word cadence & keyboard shortcut usage (`Ctrl+C`, `Alt+Tab`) | 6h JSON + Markdown summaries | ~12 MB RAM |
-| **Clipper** | [`src/Clipper`](src/Clipper) | Semantic clipboard history (text, URLs, code snippets, optional screenshots) | 6h JSON + Markdown summaries | ~15 MB RAM |
-| **Ears** | [`src/Ears`](src/Ears) | WASAPI loopback & optional mic recording with smart zero-loss silence gating | Compact `.ogg` (Opus 64 kbps) | ~18 MB RAM |
+On an 8 GB RAM workstation, running a Python + Electron tracker eats resources you need for compilers and games. Native Win32 hooks and WASAPI audio capture in .NET stay under **12–18 MB RAM per daemon**, respect password managers automatically, and pair natively with [`context-diet-mcp`](https://github.com/scarabelotdev/context-diet-mcp) for 15x–1,500x token-compressed AI recall.
+
+| Metric | win-sensory-daemons | Windows Recall / Rewind AI | Electron Trackers |
+| :--- | :--- | :--- | :--- |
+| **RAM per Daemon** | **12 – 18 MB** native .NET | 500 MB – 2+ GB + NPU | 250 – 500 MB |
+| **Data Ownership** | Plain **6h JSON + Markdown + `.ogg`** on disk | Proprietary DB / Cloud sync | SQLite / Cloud |
+| **Password Safety** | Auto-ignores 1Password, Bitwarden, KeePass, Incognito | Limited app filters | Manual opt-out |
+| **Instant IPC Flush** | Named Win32 Event (`FlushNow`) | Polling lag | Delayed write |
+| **Build Quality** | `dotnet build -c Release` (**0 Warnings, 0 Errors**) | Closed source | Heavy JS runtime |
 
 ---
 
@@ -34,42 +36,63 @@ Four focused, native Win32 system-tray daemons that quietly structure your workd
 
 ```mermaid
 flowchart LR
-    W[Windows Desktop\nWin32 · WASAPI] --> S[Seer\nWindows & Focus]
-    W --> T[Typer\nCadence & Shortcuts]
-    W --> C[Clipper\nSemantic Clipboard]
-    W --> E[Ears\nLoopback/Mic Ogg-Opus]
+    W["Windows Desktop\nWin32 · WASAPI"] --> S["Seer\nWindows & Deep Focus"]
+    W --> T["Typer\nCadence & Shortcuts"]
+    W --> C["Clipper\nSemantic Clipboard"]
+    W --> E["Ears\nLoopback / Mic Ogg-Opus"]
     S & T & C & E --> D["%LOCALAPPDATA%/WinSensoryDaemons/\n6h Structured JSON · MD · OGG"]
     D --> M["context-diet-mcp / Local Review\n(Optional AI Agent Layer)"]
 ```
 
+- **6-Hour Block Rotation:** Every day cleanly splits into `00-06`, `06-12`, `12-18`, and `18-24` JSON + Markdown logs so neither humans nor LLMs ever have to parse giant monolithic log files.
+- **Zero-Latency IPC Flush:** External tools (or [`context-diet-mcp`](https://github.com/scarabelotdev/context-diet-mcp)) can signal `Local\Seer_24_7_FlushNow_Event` (and peers) to persist buffered memory to disk immediately.
+- **Privacy by Default:** Built-in secret scrubbing (`ScrubSecrets: true`), password field blocking (`BlockPasswordFields: true`), and automatic password-manager / InPrivate exclusions.
+
 ---
 
-## Privacy-First Architecture
+## The Four Daemons
 
-- **100% Local Disk:** Zero cloud uploads, zero telemetry endpoints, zero background telemetry services.
-- **Password Manager & Incognito Exclusions:** `Seer`, `Typer`, and `Clipper` automatically ignore `1Password`, `Bitwarden`, `KeePass`, `KeePassXC`, `LastPass`, `Proton Pass`, `LockApp`, `CredentialUIBroker`, and `InPrivate`/`Incognito` windows out of the box.
-- **Built-in Secret Scrubbing & Password Field Blocking:** `Typer` (`BlockPasswordFields: true`, `ScrubSecrets: true`) and `Clipper` (`ScrubSecrets: true`) redact sensitive patterns before writing to disk.
-- **Instant IPC Flush:** Each daemon listens on a named Win32 event (`Local\Seer_24_7_FlushNow_Event`, etc.) for zero-latency on-demand flushes.
+| Daemon | Project Path | What It Captures | Output | RAM |
+| :--- | :--- | :--- | :--- | :--- |
+| **Seer** | [`src/Seer`](src/Seer) | Active vs. open windows, deep-focus blocks, AFK periods & interruptions | 6h JSON + Markdown | ~14 MB |
+| **Typer** | [`src/Typer`](src/Typer) | Typing sessions, cadence & keyboard shortcuts (`Ctrl+C`, `Alt+Tab`) | 6h JSON + Markdown | ~12 MB |
+| **Clipper** | [`src/Clipper`](src/Clipper) | Semantic clipboard history (text, URLs, code snippets, optional images) | 6h JSON + Markdown | ~15 MB |
+| **Ears** | [`src/Ears`](src/Ears) | WASAPI loopback & optional mic with zero-loss silence gating | Compact `.ogg` (Opus 64k) | ~18 MB |
 
 ---
 
 ## Quickstart (Build from Source)
 
-Prerequisites: Windows 10/11 + [.NET 10 SDK](https://dotnet.microsoft.com/download).
+### Prerequisites
+- Windows 10 / 11 + [.NET 10 SDK](https://dotnet.microsoft.com/download)
 
 ```powershell
 git clone https://github.com/scarabelotdev/win-sensory-daemons.git
 cd win-sensory-daemons
 
-# Build all 4 daemons in Release mode
+# Build all 4 daemons in Release mode (0 warnings, 0 errors)
 dotnet build WinSensoryDaemons.sln -c Release
 
 # Or publish standalone folders to dist/
 .\build.ps1
 ```
 
-Each daemon automatically initializes its own `config.json` inside `%LOCALAPPDATA%\WinSensoryDaemons\<Daemon>\` on first launch.
+---
+
+## Data Layout & Privacy Controls
+
+Each daemon creates its own readable `config.json` on first run under `%LOCALAPPDATA%\WinSensoryDaemons\<Daemon>\`.
+Out of the box, `Seer`, `Typer`, and `Clipper` skip `1Password`, `Bitwarden`, `KeePass`, `KeePassXC`, `LastPass`, `Proton Pass`, `LockApp`, `CredentialUIBroker`, and `Incognito`/`InPrivate` browser windows — and scrub API key patterns before hitting disk.
+
+---
+
+## Troubleshooting
+
+- **`.NET 10 SDK` missing:** Install via `winget install Microsoft.DotNet.SDK.10` and reopen your terminal.
+- **`Ears` not capturing system audio:** Verify your default Windows playback device is active and not in exclusive-mode WASAPI lock by a DAW.
+
+---
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT License — see [LICENSE](LICENSE).

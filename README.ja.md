@@ -10,36 +10,79 @@
 
 # win-sensory-daemons
 
-> **C# / .NET 10 製ローカルファースト Windows パーソナル計測スイート（各デーモン <20 MB RAM・Electron 不要・クラウド送信ゼロ）— Windows Recall / Rewind AI / ActivityWatch の超軽量 OSS 代替。**
+**純 C# / .NET 10 製の超軽量ローカル Windows テレメトリスイート（1 デーモン 20 MB 未満・Electron 不使用・クラウド不使用）— Windows Recall / Rewind AI / ActivityWatch のオープンソース代替。**
+
+常駐型コンテキスト記録ツールはメモリ消費やクラウド送信が課題です。**win-sensory-daemons** は 4 つの軽量ネイティブ常駐アプリ（`Seer`・`Typer`・`Clipper`・`Ears`）で 6 時間単位の JSON＋Markdown＋軽量 Opus 音声をローカルへ静かに保存します。
 
 ![win-sensory-daemons preview](assets/preview.png)
 
-4 つのネイティブ Win32 トレイ常駐デーモンが、作業ログを 6 時間単位の JSON / Markdown（および軽量 Ogg/Opus 音声）として `%LOCALAPPDATA%\WinSensoryDaemons\` へローカル保存します。[`context-diet-mcp`](https://github.com/scarabelotdev/context-diet-mcp) と連携してローカル AI エージェントから最小トークンで参照可能。
+---
+
+## なぜネイティブ C# / .NET なのか
+
+8 GB RAM 環境でもコンパイラやゲームの邪魔をせず **12〜18 MB** で常駐し、パスワード管理アプリやシークレットウィンドウを自動除外します。[`context-diet-mcp`](https://github.com/scarabelotdev/context-diet-mcp) と連携すれば LLM へ 15〜1,500 倍圧縮して渡せます。
+
+| 項目 | win-sensory-daemons | Windows Recall / Rewind | Electron 系ツール |
+| :--- | :--- | :--- | :--- |
+| **常駐 RAM** | **12〜18 MB** | 500 MB〜2 GB+ | 250〜500 MB |
+| **保存形式** | **6 時間 JSON + MD + `.ogg`** | 独自 DB / クラウド | SQLite / クラウド |
+| **機密保護** | パスワード管理＆シークレット自動除外 | 制限あり | 手動設定 |
+| **ビルド品質** | `dotnet build -c Release`（警告 0・エラー 0） | クローズド | 重量ランタイム |
+
+---
+
+## アーキテクチャ
+
+```mermaid
+flowchart LR
+    W["Windows Desktop\nWin32 · WASAPI"] --> S["Seer\nWindows & Deep Focus"]
+    W --> T["Typer\nCadence & Shortcuts"]
+    W --> C["Clipper\nSemantic Clipboard"]
+    W --> E["Ears\nLoopback / Mic Ogg-Opus"]
+    S & T & C & E --> D["%LOCALAPPDATA%/WinSensoryDaemons/\n6h Structured JSON · MD · OGG"]
+    D --> M["context-diet-mcp / Local Review\n(Optional AI Agent Layer)"]
+```
+
+- **6 時間ローテーション:** `00-06`・`06-12`・`12-18`・`18-24` の軽量ログに自動分割。
+- **即時 IPC フラッシュ:** Win32 名前付きイベントでオンデマンド書込に対応。
+- **プライバシー優先:** `ScrubSecrets`・`BlockPasswordFields` を標準搭載。
 
 ---
 
 ## 4 つのデーモン
 
-| デーモン | ソース | 記録内容 | 出力形式 | メモリ目安 |
+| デーモン | パス | 記録内容 | 形式 | RAM |
 | :--- | :--- | :--- | :--- | :--- |
-| **Seer** | [`src/Seer`](src/Seer) | アクティブ窓・集中ブロック・離席・割り込み | 6h JSON + MD | ~14 MB |
-| **Typer** | [`src/Typer`](src/Typer) | 入力セッション・語数ペース・ショートカット頻度 | 6h JSON + MD | ~12 MB |
-| **Clipper** | [`src/Clipper`](src/Clipper) | クリップボード履歴（テキスト・URL・コード・画像） | 6h JSON + MD | ~15 MB |
-| **Ears** | [`src/Ears`](src/Ears) | WASAPI ループバック＆マイク録音（無音自動ゲート） | `.ogg` Opus 64kbps | ~18 MB |
+| **Seer** | [`src/Seer`](src/Seer) | アクティブウィンドウ・集中ブロック・離席・割り込み | 6h JSON + MD | ~14 MB |
+| **Typer** | [`src/Typer`](src/Typer) | タイピングリズム・ショートカット使用状況 | 6h JSON + MD | ~12 MB |
+| **Clipper** | [`src/Clipper`](src/Clipper) | クリップボード履歴（テキスト・URL・コード） | 6h JSON + MD | ~15 MB |
+| **Ears** | [`src/Ears`](src/Ears) | WASAPI ループバック＆マイク（無音ゲート付） | `.ogg` Opus 64k | ~18 MB |
 
 ---
 
-## プライバシー設計 & ビルド
-
-パスワードマネージャー（1Password / Bitwarden / KeePass 等）やシークレットウィンドウを自動除外し、パスワード入力欄ブロック＆シークレット自動マスクを標準搭載。
+## クイックスタート
 
 ```powershell
 git clone https://github.com/scarabelotdev/win-sensory-daemons.git
 cd win-sensory-daemons
 dotnet build WinSensoryDaemons.sln -c Release
-.uild.ps1
+.\build.ps1
 ```
+
+---
+
+## 保存先とプライバシー
+
+初回起動時に `%LOCALAPPDATA%\WinSensoryDaemons\<Daemon>\config.json` が自動生成されます。1Password・Bitwarden・KeePassXC・シークレットウィンドウは初期設定で記録対象外です。
+
+---
+
+## トラブルシューティング
+
+- **.NET 10 SDK 未導入:** `winget install Microsoft.DotNet.SDK.10` でインストールしてください。
+
+---
 
 ## ライセンス
 
-[MIT](LICENSE)
+MIT License — 詳細は [LICENSE](LICENSE) を参照してください。
