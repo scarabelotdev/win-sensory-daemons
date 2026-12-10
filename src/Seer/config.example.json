@@ -1,0 +1,58 @@
+{
+  "PollIntervalMs": 1000,
+  "FlushIntervalSeconds": 30,
+  "IdleThresholdSeconds": 180,
+  "DeepFocusMinMinutes": 15,
+  "BriefInterruptionMaxSeconds": 300,
+  "MaxTimelineSegmentsPerBlock": 400,
+  "LogsFolder": "",
+  "IgnoredProcesses": [
+    "TextInputHost",
+    "SearchHost",
+    "StartMenuExperienceHost",
+    "ShellExperienceHost",
+    "LockApp",
+    "ScreenClippingHost",
+    "NVIDIA Overlay",
+    "Taskmgr"
+  ],
+  "PrivateTitleKeywords": [
+    "InPrivate",
+    "Incognito",
+    "Private Browsing",
+    "1Password",
+    "Bitwarden",
+    "KeePass",
+    "KeePassXC",
+    "LastPass",
+    "Dashlane",
+    "Proton Pass"
+  ],
+  "ProjectRules": [
+    {
+      "Tag": "Development & Terminal",
+      "Keywords": ["Visual Studio", ".cs", ".py", ".ts", ".rs", "PowerShell", "GitHub"],
+      "Processes": ["Code", "devenv", "WindowsTerminal", "powershell", "pwsh", "cmd", "rider64"]
+    },
+    {
+      "Tag": "AI & Research",
+      "Keywords": ["ChatGPT", "Claude", "Gemini", "Copilot", "Ollama", "Perplexity"],
+      "Processes": []
+    },
+    {
+      "Tag": "Communication",
+      "Keywords": ["Discord", "Slack", "Teams", "WhatsApp", "Telegram", "Gmail", "Meet"],
+      "Processes": ["Discord", "Slack", "ms-teams", "WhatsApp", "Telegram"]
+    },
+    {
+      "Tag": "Media & Entertainment",
+      "Keywords": ["YouTube", "Spotify", "Twitch", "Netflix", "Steam"],
+      "Processes": ["Spotify", "vlc", "steamwebhelper", "steam"]
+    },
+    {
+      "Tag": "Browsing & Research",
+      "Keywords": [],
+      "Processes": ["chrome", "msedge", "firefox", "brave", "opera", "vivaldi", "zen"]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+bin/
+obj/
+dist/
+*.user
+*.suo
+*.log
+*.pid
+*.ogg
+*.mp3
+*.wav
+*.exe
+*.dll
+*.pdb
+config.json
+logs/
+recordings/
+.vs/
