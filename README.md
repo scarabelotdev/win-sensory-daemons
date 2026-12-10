@@ -1,4 +1,4 @@
-<p align="right">
+﻿<p align="right">
   <img src="./assets/flags/us.svg" width="16" align="absmiddle" alt="EN" /> <strong>EN</strong>
   &nbsp;·&nbsp;
   <a href="./README.pt-BR.md"><img src="./assets/flags/br.svg" width="16" align="absmiddle" alt="PT-BR" /> PT-BR</a>
@@ -14,9 +14,6 @@
 
 ![win-sensory-daemons preview](assets/preview.png)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![.NET 10 Windows](https://img.shields.io/badge/.NET-10%20Windows-512BD4.svg)](https://dotnet.microsoft.com/)
-[![100% Local](https://img.shields.io/badge/Privacy-100%25%20Local%20%7C%20Zero%20Cloud-emerald.svg)](#privacy-first-architecture)
 
 Four focused, native Win32 system-tray daemons that quietly structure your workday into clean 6-hour JSON & Markdown logs (plus compact Ogg/Opus audio chunks) under `%LOCALAPPDATA%\WinSensoryDaemons\`, ready for personal review or consumption by local AI agents via [`context-diet-mcp`](https://github.com/scarabelotdev/context-diet-mcp).
 
